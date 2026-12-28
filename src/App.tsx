@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Account, Onboarding, type AccountPage, type OnboardPage, type Profile, type Preferences } from './Account';
 import { Art, type ArtKind } from './Art';
 import { artwork, DesignArtwork, ProfilePhoto } from './DesignArtwork';
+import { AnimatedAmount, charcoal, RecipientPicker } from './RecipientPicker';
 import { CashCard } from './CashCard';
 import { Explore, type ExplorePage } from './Explore';
 import { Activity, ActivityDetails } from './Activity';
@@ -103,16 +104,13 @@ function Wallet({signOut}:{signOut:()=>void}) {
     const compact=height<740;
     const amountSize=Math.min(compact?62:80,(Math.min(width,480)-56)/(display.length*.62));
     content=<KeyboardAvoidingView style={ui.fill} behavior={Platform.OS==='ios'?'padding':undefined}>
-      {payment?<Header action={avatar}/>:<Header title={mode} centered onBack={back}/>}
+      {details?<RecipientPicker mode={mode} amount={display} recipient={recipient} select={setRecipient} memo={memo} note={setMemo} insufficient={insufficient} submit={submit} back={back}/>:<>
+      {payment?<View style={ui.top}><Text style={s.demo}>PAYMENT DEMO</Text>{avatar}</View>:<Header title={mode} centered onBack={back}/>}
       <Body key={screen} style={[s.transferBody,compact&&{gap:12}]}>
         <View style={s.amountBlock}>
-          <Text accessibilityLabel={`Amount ${display}`} numberOfLines={1} adjustsFontSizeToFit style={[s.amount,{fontSize:amountSize,lineHeight:compact?76:96}]}>{display}</Text>
-          <Text style={[tx.small,s.center]}>{money(ledger.balance)} available</Text>
+          {payment?<AnimatedAmount value={display} size={amountSize} compact={compact}/>:<Text numberOfLines={1} adjustsFontSizeToFit style={[s.amount,{fontSize:amountSize,lineHeight:compact?76:96}]}>{display}</Text>}
+          <Text style={[tx.small,s.center,payment&&s.currency]}>{payment?'USD':`${money(ledger.balance)} available`}</Text>
         </View>
-        {details?<View style={s.fields}>
-          <View style={s.field}><Text style={tx.h3}>To</Text><View style={ui.fill}><Input label="Demo $Cashtag" style={s.fieldInput} autoCapitalize="none" value={recipient} onChangeText={setRecipient}/></View></View>
-          <View style={s.field}><Text style={tx.h3}>For</Text><View style={ui.fill}><Input label="Add a note (optional)" style={s.fieldInput} value={memo} onChangeText={setMemo}/></View></View>
-        </View>:<>
           {!payment&&<View style={s.quick}>{shortcuts.map(n=>{
             const all=n==='All';
             const selected=amount===(all?fullBalance:String(n));
@@ -121,17 +119,16 @@ function Wallet({signOut}:{signOut:()=>void}) {
             </Tap>;
           })}</View>}
           <View style={s.keys}>{keys.map(k=><Tap key={k} label={k==='delete'?'Delete digit':k==='.'?'Decimal point':k} onPress={()=>key(k)} style={[s.key,{height:Math.max(48,Math.min(78,height*.078))}]}>
-            {k==='delete'?<Icon name="backspace-outline" size={26}/>:<Text style={s.keyText}>{k}</Text>}
+            {k==='delete'?<Icon name={payment?"chevron-back-outline":"backspace-outline"} color={payment?C.white:C.ink} size={26}/>:<Text style={[s.keyText,payment&&{color:C.white}]}>{k}</Text>}
           </Tap>)}</View>
-        </>}
         <View style={s.transferFooter}>
           {payment?<View style={ui.row}>
-            <Button label="Request" fill={C.shell} disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Request',true)}/>
-            <Button label="Pay" disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Pay',true)}/>
-          </View>:<Button label={cents?`${mode} ${money(cents)}`:mode} style={s.transferButton} onPress={submit} disabled={!cents||insufficient||(details&&!recipient.trim())}/>}
-          {insufficient?<Text accessibilityRole="alert" style={[tx.small,s.center,{color:C.red}]}>Not enough demo cash. Add cash from Money first.</Text>:<Text style={[tx.small,s.center]}>Demo only · No money will move.</Text>}
+            <Button label="Request" fill="#3b3b40" color="white" reference disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Request',true)}/>
+            <Button label="Pay" fill="#3b3b40" color="white" reference disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Pay',true)}/>
+          </View>:<Button label={cents?`${mode} ${money(cents)}`:mode} style={s.transferButton} onPress={submit} disabled={!cents||insufficient}/>}
+          {insufficient?<Text accessibilityRole="alert" style={[tx.small,s.center,{color:C.red}]}>Not enough demo cash. Add cash from Money first.</Text>:<Text style={[tx.small,s.center,payment&&{color:"#bbb"}]}>Demo only · No money will move.</Text>}
         </View>
-      </Body>
+      </Body></>}
     </KeyboardAvoidingView>;
   }
   else if(screen==='activity') content=<Activity entries={ledger.entries} avatar={avatar}
@@ -142,14 +139,15 @@ function Wallet({signOut}:{signOut:()=>void}) {
   else if(screen==='bitcoin') content=<><Header title="Bitcoin" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:180}}><Art kind="Buy bitcoin"/></View><Text style={tx.title}>Buy bitcoin</Text><Text style={[tx.muted,s.center]}>Preview the onboarding screens. No bitcoin will be purchased or transferred.</Text><Button label="Buy bitcoin" style={s.wideButton} fill={C.cyan} onPress={()=>go('verify')}/></View></Body></>;
   else if(screen==='tax') content=<><Header title="Free tax filing" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:180}}><Art kind="Free tax filing"/></View><Text style={tx.title}>Free tax filing</Text><Text style={[tx.muted,s.center]}>This is a UI demonstration. Tax forms are not collected or filed.</Text></View></Body></>;
   else content=<><Header title="Account & Routing" centered onBack={back}/><Body><View style={ui.card}><Row title="Routing number" sub="Demo only • Not available" icon="business-outline"/><Row title="Account number" sub="Demo only • Not available" icon="card-outline"/></View></Body></>;
+  const dark=screen==='payment'||(screen==='transfer'&&(mode==='Pay'||mode==='Request'));
   const greenSplash=screen==='intro';
   const white=['activity','entry','contact','code','name','tag','zip','verify','identity','discover','offers','stock-search','stock-order','payment','transfer'].includes(screen);
   const showTabs=tabs.some(t=>t[0]===screen)||['offers','stocks','stock-search','stock-monthly','stock-learn'].includes(screen);
   const whiteHeader=white||['notifications','security','stocks','stock-monthly','stock-learn'].includes(screen);
-  return <SafeAreaView style={[ui.fill,{backgroundColor:greenSplash?C.splash:whiteHeader?C.white:screen==='card'?C.surface:C.shell}]} edges={showTabs?['top','left','right']:['top','left','right','bottom']}><StatusBar style={greenSplash?'light':'dark'}/>
+  return <SafeAreaView style={[ui.fill,{backgroundColor:dark?charcoal:greenSplash?C.splash:whiteHeader?C.white:screen==='card'?C.surface:C.shell}]} edges={showTabs?['top','left','right']:['top','left','right','bottom']}><StatusBar style={dark||greenSplash?'light':'dark'}/>
     {Platform.OS==='web'&&!greenSplash&&<View style={{height:height<740?8:width<600?32:20}}/>}
     {content}
-    {showTabs&&<SafeAreaView style={s.nav} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}><TabGlyph id={id} selected={id===active}/></Tap>)}</View></SafeAreaView>}
+    {showTabs&&<SafeAreaView style={[s.nav,dark&&{backgroundColor:charcoal,borderColor:'#29292d'}]} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}>{dark?(id==='payment'?<Text style={{fontSize:27,fontWeight:'800',color:C.white}}>$</Text>:<Icon name={({money:'business-outline',card:'card-outline',discover:'search',activity:'time-outline'} as const)[id]} size={24} color="#aaaab0"/>):<TabGlyph id={id} selected={id===active}/>}</Tap>)}</View></SafeAreaView>}
     <Modal animationType="none" transparent visible={!!dialog} onRequestClose={()=>setDialog(null)}><View style={s.overlay}><View style={[ui.card,s.dialog]} accessibilityViewIsModal><Text accessibilityRole="header" style={tx.h2}>{dialog?.title}</Text><Text style={tx.muted}>{dialog?.detail}</Text><Button label="Done" onPress={()=>setDialog(null)}/></View></View></Modal>
   </SafeAreaView>;
 }
@@ -179,9 +177,8 @@ const s=StyleSheet.create({
   quick:{flexDirection:'row',gap:8},
   preset:{flex:1,minHeight:44,borderRadius:24,backgroundColor:C.shell,alignItems:'center',justifyContent:'center'},
   selectedPreset:{backgroundColor:C.ink},
-  fields:{borderTopWidth:1,borderColor:C.line},
-  field:{flexDirection:'row',alignItems:'center',gap:14,minHeight:66,borderBottomWidth:1,borderColor:C.line},
-  fieldInput:{fontSize:17},
+  demo:{fontWeight:'700',fontSize:12,color:C.green,letterSpacing:1.2},
+  currency:{color:C.white,backgroundColor:'#38383d',borderRadius:16,paddingHorizontal:16,paddingVertical:5,overflow:'hidden'},
   transferFooter:{gap:12},
   transferButton:{minHeight:54},
   nav:{backgroundColor:C.white,borderTopWidth:1,borderColor:C.line,boxShadow:'0px -5px 9px rgba(0,0,0,0.025)'},
