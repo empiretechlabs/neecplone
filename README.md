@@ -10,6 +10,6 @@ npm run android   # Android emulator
 npm run verify    # type check, ledger tests, production web export
 ```
 
-The preview opens on Money. Add simulated cash, try the Cash Card settings, enter an amount to simulate requests and payments, or browse Discover, Stocks, and Activity. Start the sample onboarding flow from Your Account → Sign Out. Use the sample contact button and code `123456`. State resets on reload.
+The preview opens with the splash screen and demo sign-in. Choose a sample email or phone, tap Next, and use demo code `123456` to open the Money dashboard. Choose Create a demo profile instead to see the name, $Cashtag, and ZIP steps after the code. Your Account → Sign Out or reloading clears the session.
 
-The supplied Figma mockups are flattened screenshots: typography uses the platform typeface, some illustrations and merchant marks are recreated, and OS indicators are supplied by the device. Repeated screenshots are represented as shared screens, scrolled content, or input states rather than separate image-backed views. There are no screenshot assets at runtime.
+The supplied Figma mockups are flattened images. DesignArtwork displays individual artwork regions from local image fills, not whole screens. Text, navigation, and forms use native components. The device supplies OS indicators and keyboard.

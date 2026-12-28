@@ -1,13 +1,27 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { artwork, DesignArtwork } from './DesignArtwork';
 
 export const C = { ink:'#333333', muted:'#686868', faint:'#737373', white:'#ffffff', shell:'#f5f5f5', surface:'#fafafa', line:'#eeeeee', green:'#01d651', splash:'#00b944', verification:'#61d362', darkGreen:'#007d2e', purple:'#8420f4', cyan:'#00d4ff', orange:'#ee9d44', red:'#c93437', navIdle:'#c1c1c1', chevron:'#d5d5d5', artwork:'#e8e7ee' };
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 const font = Platform.OS==='web' ? {fontFamily:'-apple-system, BlinkMacSystemFont, system-ui, sans-serif'} : {};
 export const tx = StyleSheet.create({ title:{...font,color:C.ink,fontSize:25,fontWeight:'700',letterSpacing:-.55}, h2:{...font,color:C.ink,fontSize:21,fontWeight:'700',letterSpacing:-.35}, h3:{...font,color:C.ink,fontSize:17,fontWeight:'700',letterSpacing:-.25}, body:{...font,color:C.ink,fontSize:16,lineHeight:22}, muted:{...font,color:C.muted,fontSize:16,lineHeight:23}, small:{...font,color:C.muted,fontSize:14,lineHeight:20}, caps:{...font,color:C.muted,fontSize:12,fontWeight:'700',letterSpacing:1.3} });
 export const ui = StyleSheet.create({ fill:{flex:1}, row:{flexDirection:'row',alignItems:'center',gap:12}, split:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}, card:{backgroundColor:C.white,borderRadius:22,overflow:'hidden'}, center:{alignItems:'center',justifyContent:'center'}, stack:{gap:16}, page:{width:'100%',maxWidth:850,alignSelf:'center',paddingHorizontal:20,paddingBottom:24}, top:{width:'100%',maxWidth:850,alignSelf:'center',paddingLeft:20,paddingRight:7,minHeight:64,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8} });
-export function Icon({name,size=23,color=C.ink}:{name:IconName;size?:number;color?:string}) { return <Ionicons name={name} size={size} color={color}/>; }
+const designIcons:Partial<Record<IconName,keyof typeof artwork>>={
+  'chevron-back':'back','chevron-forward':'chevron','notifications-outline':'alert',
+  'help-circle-outline':'help',close:'close','search-outline':'search',
+  'lock-closed':'lock','locate-outline':'atm',keypad:'pin','help-circle':'cardSupport',
+  'document-text':'article',
+};
+export function Icon({name,size=23,color=C.ink}:{name:IconName;size?:number;color?:string}) {
+  const key=designIcons[name];
+  if(key){
+    const region=artwork[key];
+    return <DesignArtwork region={region} width={size*region[3]/region[4]} fallback={name}/>;
+  }
+  return <Ionicons name={name} size={size} color={color}/>;
+}
 export function Tap({children,onPress,label,style,disabled,selected,checked}:{children:ReactNode;onPress:()=>void;label?:string;style?:StyleProp<ViewStyle>;disabled?:boolean;selected?:boolean;checked?:boolean}) {
   const [focused,setFocused]=useState(false);
   return <Pressable accessibilityRole={checked===undefined?'button':'checkbox'} accessibilityLabel={label} accessibilityState={{disabled,selected,checked}} disabled={disabled} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onPress={onPress} style={({pressed})=>[style,focused&&styles.focus,pressed&&styles.pressed]}>{children}</Pressable>;

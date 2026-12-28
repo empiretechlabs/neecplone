@@ -24,11 +24,19 @@ function TabGlyph({id,selected}:{id:Tab;selected:boolean}) {
   return <><DesignArtwork region={regions[id]} width={28} fallback={({money:'business-outline',card:'card-outline',payment:'cash-outline',discover:'search-outline',activity:'time-outline'} as const)[id]}/>{selected&&(id==='payment'||id==='activity')&&<View style={s.activeDot}/>}</>;
 }
 
-export default function App() {return <SafeAreaProvider><Wallet/></SafeAreaProvider>;}
-function Wallet() {
+export default function App() {
+  const [session,setSession]=useState(0);
+  return <SafeAreaProvider><Wallet key={session} signOut={()=>setSession(n=>n+1)}/></SafeAreaProvider>;
+}
+function Wallet({signOut}:{signOut:()=>void}) {
   const {width}=useWindowDimensions();
-  const [stack,setStack]=useState<Page[]>(['money']);
+  const [stack,setStack]=useState<Page[]>(['intro']);
   const screen=stack[stack.length-1];
+  useEffect(()=>{
+    if(screen!=='intro')return;
+    const timer=setTimeout(()=>setStack(['contact']),1200);
+    return ()=>clearTimeout(timer);
+  },[screen]);
   const [ledger,setLedger]=useState(emptyLedger);
   const [profile,setProfile]=useState<Profile>(sampleProfile);
   const [prefs,setPrefs]=useState<Preferences>({'Email Notifications':true,Stock:true,'Security Lock':true,'Move money':true});
@@ -37,7 +45,7 @@ function Wallet() {
   const [dialog,setDialog]=useState<{title:string;detail:string}|null>(null);
   const [activityQuery,setActivityQuery]=useState('');
   const show=(title:string,detail:string)=>setDialog({title,detail});
-  const go=(p:Page)=>setStack(prev=>prev[prev.length-1]===p?prev:[...prev,p]);
+  const go=(p:Page)=>setStack(prev=>prev[0]==='intro'?[p]:prev[prev.length-1]===p?prev:[...prev,p]);
   const back=()=>setStack(prev=>prev.length>1?prev.slice(0,-1):prev);
   const tab=(t:Tab)=>setStack([t]);
   const active=tabs.some(t=>t[0]===screen)?screen:screen==='offers'?'discover':'money';
@@ -70,7 +78,7 @@ function Wallet() {
   </View>;
   let content;
   if(onboarding.includes(screen as OnboardPage)) content=<Onboarding screen={screen as OnboardPage} profile={profile} setProfile={setProfile} go={go} back={back} close={()=>tab('money')} info={show}/>;
-  else if(account.includes(screen as AccountPage)) content=<Account key={screen} screen={screen as AccountPage} profile={profile} setProfile={setProfile} preferences={prefs} toggle={toggle} go={go} back={back} close={()=>tab(tabs.some(t=>t[0]===stack[0])?stack[0] as Tab:'money')} info={show} signOut={()=>{setLedger(emptyLedger);setProfile(sampleProfile);setStack(['intro']);}}/>;
+  else if(account.includes(screen as AccountPage)) content=<Account key={screen} screen={screen as AccountPage} profile={profile} setProfile={setProfile} preferences={prefs} toggle={toggle} go={go} back={back} close={()=>tab(tabs.some(t=>t[0]===stack[0])?stack[0] as Tab:'money')} info={show} signOut={signOut}/>;
   else if(explore.includes(screen as ExplorePage)) content=<Explore key={screen} screen={screen as ExplorePage} go={go} back={back} avatar={avatar} info={show} schedule={schedule} stockName={stock} pick={name=>{setStock(name);go('stock-order');}}/>;
   else if(screen==='money') content=<><Header title="Money" action={avatar}/><Body style={s.moneyBody}>
     <View style={[ui.card,s.balance]}><View style={ui.split}><Text style={tx.h3}>Cash Balance</Text><Tap label="Account and routing" onPress={()=>go('routing')} style={s.shortLink}><Text style={tx.small}>Account &amp; Routing</Text><DesignArtwork region={artwork.routing} width={12} fallback="chevron-forward"/></Tap></View><Text accessibilityLabel={`Cash balance ${money(ledger.balance)}`} style={s.balanceValue}>{money(ledger.balance)}</Text>
@@ -85,7 +93,7 @@ function Wallet() {
       <DesignArtwork region={artwork.offerLogos} width={104} fallback="pricetags-outline"/>
       <View style={ui.fill}><Text style={tx.h3}>Explore offers</Text><Text style={tx.muted}>Instant savings</Text></View><Icon name="chevron-forward" size={19}/>
     </Tap>
-    <View style={ui.card}><Row title="Add Card To Apple Pay" leading={<DesignArtwork region={artwork.applePay} width={27} fallback="add-circle-outline"/>} onPress={()=>show('Apple Pay','Wallet integration is not available in this demo.')}/><Row title="Round Ups" leading={<DesignArtwork region={artwork.roundUps} width={27} fallback="arrow-up-circle-outline"/>} sub={prefs['Round Ups']?'On':'Off'} onPress={()=>toggle('Round Ups')}/><Row title="Lock Card" icon="lock-closed" end={<Switch accessibilityLabel="Lock demo card" accessibilityRole="switch" value={!!prefs['Lock Card']} onValueChange={()=>toggle('Lock Card')} trackColor={{true:C.green,false:'#c9ccc9'}}/>}/><Row title="Find an ATM" icon="locate-outline" onPress={()=>show('Find an ATM','This prototype does not request your location.')}/><Row title="Change PIN" icon="keypad" onPress={()=>show('Change PIN','A real card PIN is not required or collected.')}/><Row title="Cash Card Support" icon="help-circle" onPress={()=>go('support')}/></View>
+    <View style={{marginHorizontal:-20}}><Row title="Add Card To Apple Pay" leading={<DesignArtwork region={artwork.applePay} width={27} fallback="add-circle-outline"/>} onPress={()=>show('Apple Pay','Wallet integration is not available in this demo.')}/><Row title="Round Ups" leading={<DesignArtwork region={artwork.roundUps} width={27} fallback="arrow-up-circle-outline"/>} end={<View style={ui.row}><Text style={tx.small}>{prefs['Round Ups']?'On':'Off'}</Text><Icon name="chevron-forward" size={17}/></View>} onPress={()=>toggle('Round Ups')}/><Row title="Lock Card" icon="lock-closed" end={<Switch accessibilityLabel="Lock demo card" accessibilityRole="switch" value={!!prefs['Lock Card']} onValueChange={()=>toggle('Lock Card')} trackColor={{true:C.green,false:'#c9ccc9'}}/>}/><Row title="Find an ATM" icon="locate-outline" onPress={()=>show('Find an ATM','This prototype does not request your location.')}/><Row title="Change PIN" icon="keypad" onPress={()=>show('Change PIN','A real card PIN is not required or collected.')}/><Row title="Cash Card Support" icon="help-circle" onPress={()=>go('support')}/></View>
   </Body></>;
   else if(screen==='payment') content=<><Header action={avatar}/><Body style={{flexGrow:1,justifyContent:'center'}}>{keyboard(amount)}<View style={ui.row}><Button label="Request" fill={C.shell} disabled={!cents} style={ui.fill} onPress={()=>move('Request',true)}/><Button label="Pay" disabled={!cents} style={ui.fill} onPress={()=>move('Pay',true)}/></View></Body></>;
   else if(screen==='transfer') content=<><Header title={mode} centered onBack={back}/><Body style={{flexGrow:1}}>
