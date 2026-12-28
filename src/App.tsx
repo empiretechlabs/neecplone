@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Modal, Platform, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Svg, { Circle as SvgCircle, Path, Rect } from 'react-native-svg';
 import { Account, Onboarding, type AccountPage, type OnboardPage, type Profile, type Preferences } from './Account';
 import { Art, type ArtKind } from './Art';
+import { artwork, DesignArtwork } from './DesignArtwork';
 import { Explore, type ExplorePage } from './Explore';
 import { debit, emptyLedger, money, parseAmount, record, type Entry, type Move } from './model';
-import { Badge, Body, Button, C, Circle, Header, Icon, Input, Row, Tap, tx, ui } from './ui';
+import { Body, Button, C, Header, Icon, Input, Row, Tap, tx, ui } from './ui';
 
 type Tab='money'|'card'|'payment'|'discover'|'activity';
 type Page=Tab|AccountPage|OnboardPage|ExplorePage|'savings'|'bitcoin'|'tax'|'routing'|'transfer'|'entry';
@@ -19,14 +19,9 @@ const tools:{title:ArtKind;page:Page}[]=[{title:'Savings',page:'savings'},{title
 const sampleProfile={first:'Demo',last:'Member',tag:'DemoMember'};
 const keys=['1','2','3','4','5','6','7','8','9','.','0','delete'];
 
-function TabGlyph({id,color}:{id:Tab;color:string}) {
-  if(id==='payment')return <Text style={[s.dollar,{color}]}>$</Text>;
-  return <Svg width={26} height={26} viewBox="0 0 28 28" fill="none" stroke={color} strokeWidth={3.1} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
-    {id==='money'&&<Path d="M2.5 11 13 3.3a2 2 0 0 1 2 0L25.5 11M7.5 14.5v8.5m6.5-8.5v8.5m6.5-8.5v8.5"/>}
-    {id==='card'&&<><Rect x={3} y={5} width={22} height={18} rx={4.7}/><SvgCircle cx={9.6} cy={12} r={2.4} fill={color} stroke="none"/></>}
-    {id==='discover'&&<><SvgCircle cx={11.9} cy={12} r={7.9}/><Path d="m18 18.1 6.4 6.4"/></>}
-    {id==='activity'&&<><SvgCircle cx={14} cy={14} r={10.6}/><Path d="M14 7.8v6.4l4 3"/></>}
-  </Svg>;
+function TabGlyph({id,selected}:{id:Tab;selected:boolean}) {
+  const regions={money:selected?artwork.bankOn:artwork.bankOff,card:selected?artwork.cardOn:artwork.cardOff,payment:artwork.pay,discover:selected?artwork.discoverOn:artwork.discoverOff,activity:artwork.activity};
+  return <><DesignArtwork region={regions[id]} width={28} fallback={({money:'business-outline',card:'card-outline',payment:'cash-outline',discover:'search-outline',activity:'time-outline'} as const)[id]}/>{selected&&(id==='payment'||id==='activity')&&<View style={s.activeDot}/>}</>;
 }
 
 export default function App() {return <SafeAreaProvider><Wallet/></SafeAreaProvider>;}
@@ -67,7 +62,7 @@ function Wallet() {
     setAmount('0');tab('activity');
   }
   function schedule() {const at=Date.now();setLedger(prev=>record(prev,{id:Math.max(at,(prev.entries[0]?.id??0)+1),kind:'Schedule',name:stock,cents:1000,at}));tab('activity');}
-  const avatar=<Tap onPress={()=>go('account')} label="Your Account" style={s.avatarTarget}><View style={s.avatar}/></Tap>;
+  const avatar=<Tap onPress={()=>go('account')} label="Your Account" style={s.avatarTarget}><DesignArtwork region={artwork.avatar} width={34} style={s.avatar} fallback="person-circle-outline"/></Tap>;
   const date=(at:number)=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(new Date(at));
   const keyboard=(value:string)=><View style={s.keypad}>
     <Text accessibilityLabel={`Amount ${value} dollars`} style={s.amount}>${value}</Text>
@@ -78,19 +73,19 @@ function Wallet() {
   else if(account.includes(screen as AccountPage)) content=<Account key={screen} screen={screen as AccountPage} profile={profile} setProfile={setProfile} preferences={prefs} toggle={toggle} go={go} back={back} close={()=>tab(tabs.some(t=>t[0]===stack[0])?stack[0] as Tab:'money')} info={show} signOut={()=>{setLedger(emptyLedger);setProfile(sampleProfile);setStack(['intro']);}}/>;
   else if(explore.includes(screen as ExplorePage)) content=<Explore key={screen} screen={screen as ExplorePage} go={go} back={back} avatar={avatar} info={show} schedule={schedule} stockName={stock} pick={name=>{setStock(name);go('stock-order');}}/>;
   else if(screen==='money') content=<><Header title="Money" action={avatar}/><Body style={s.moneyBody}>
-    <View style={[ui.card,s.balance]}><View style={ui.split}><Text style={tx.h3}>Cash Balance</Text><Tap label="Account and routing" onPress={()=>go('routing')} style={s.shortLink}><Text style={tx.small}>Account &amp; Routing</Text><Icon name="chevron-forward" size={15} color={C.faint}/></Tap></View><Text accessibilityLabel={`Cash balance ${money(ledger.balance)}`} style={s.balanceValue}>{money(ledger.balance)}</Text>
+    <View style={[ui.card,s.balance]}><View style={ui.split}><Text style={tx.h3}>Cash Balance</Text><Tap label="Account and routing" onPress={()=>go('routing')} style={s.shortLink}><Text style={tx.small}>Account &amp; Routing</Text><DesignArtwork region={artwork.routing} width={12} fallback="chevron-forward"/></Tap></View><Text accessibilityLabel={`Cash balance ${money(ledger.balance)}`} style={s.balanceValue}>{money(ledger.balance)}</Text>
       <View style={[ui.row,s.actions]}><Button label="Add Cash" fill={C.shell} onPress={()=>move('Add Cash')} style={ui.fill}/><Button label="Cash Out" fill={C.shell} onPress={()=>move('Cash Out')} style={ui.fill}/></View>
     </View>
-    <View style={s.tiles}>{tools.map(({title,page})=><Tap key={page} label={title} onPress={()=>go(page)} style={[ui.card,s.moneyTile]}><View style={[ui.split,s.tileHeading]}><Text style={[tx.h3,ui.fill]}>{title}</Text><Icon name="chevron-forward" color={C.chevron} size={14}/></View>{title==='Savings'?<View style={s.savingsArt}><Art kind={title}/><Text style={s.savingsValue}>{money(ledger.savings)}</Text><Text style={tx.small}>Save for a goal</Text></View>:<View style={s.art}><Art kind={title}/></View>}</Tap>)}</View>
+    <View style={s.tiles}>{tools.map(({title,page})=><Tap key={page} label={title} onPress={()=>go(page)} style={[ui.card,s.moneyTile]}><View style={[ui.split,s.tileHeading]}><Text style={[tx.h3,ui.fill]}>{title}</Text><DesignArtwork region={artwork.chevron} width={11} fallback="chevron-forward"/></View>{title==='Savings'?<View style={s.savingsArt}><Art kind={title}/><Text style={s.savingsValue}>{money(ledger.savings)}</Text><Text style={tx.small}>Save for a goal</Text></View>:<View style={s.art}><Art kind={title}/></View>}</Tap>)}</View>
   </Body></>;
   else if(screen==='card') content=<><Header title="Cash Card" action={avatar}/><Body>
-    <View style={[ui.card,s.visa]}><View style={{alignSelf:'flex-end'}}><Circle name="eye-outline" label="Card details" onPress={()=>show('Cash Card','This is a sample card. No real card number or security code is available.')}/></View><View style={ui.split}><Text style={tx.muted}>•••• 0000</Text><Text style={s.visaLogo}>VISA</Text></View></View>
-    <View style={ui.card}><Row title="Preparing Cash Card" sub="Arrives Soon" icon="card-outline"/></View>
+    <View style={[ui.card,s.visa]}><Tap style={s.cardDetails} label="Card details" onPress={()=>show('Cash Card','This is a sample card. No real card number or security code is available.')}><DesignArtwork region={artwork.cardEye} width={27} fallback="eye-outline"/></Tap><View style={ui.split}><Text style={tx.muted}>•••• 0000</Text><DesignArtwork region={artwork.visa} width={74}/></View></View>
+    <View style={ui.card}><Row title="Preparing Cash Card" sub="Arrives Soon" leading={<DesignArtwork region={artwork.preparing} width={30} fallback="card-outline"/>}/></View>
     <Tap label="Explore offers, Instant savings" onPress={()=>go('offers')} style={[ui.card,ui.row,s.offerCard]}>
-      <View style={s.offerBadges}><Badge label="M" bg="#ad2221" color="#ffdf57" size={37}/><View style={s.overlap}><Badge label="DG" bg="#fcef4f" size={37}/></View><View style={s.overlap}><Badge label="Uber" bg="#000000" color={C.white} size={37}/></View></View>
+      <DesignArtwork region={artwork.offerLogos} width={104} fallback="pricetags-outline"/>
       <View style={ui.fill}><Text style={tx.h3}>Explore offers</Text><Text style={tx.muted}>Instant savings</Text></View><Icon name="chevron-forward" size={19}/>
     </Tap>
-    <View style={ui.card}><Row title="Add Card To Apple Pay" icon="add-circle-outline" onPress={()=>show('Apple Pay','Wallet integration is not available in this demo.')}/><Row title="Round Ups" icon="arrow-up-circle-outline" sub={prefs['Round Ups']?'On':'Off'} onPress={()=>toggle('Round Ups')}/><Row title="Lock Card" icon="lock-closed" end={<Switch accessibilityLabel="Lock demo card" accessibilityRole="switch" value={!!prefs['Lock Card']} onValueChange={()=>toggle('Lock Card')} trackColor={{true:C.green,false:'#c9ccc9'}}/>}/><Row title="Find an ATM" icon="locate-outline" onPress={()=>show('Find an ATM','This prototype does not request your location.')}/><Row title="Change PIN" icon="keypad" onPress={()=>show('Change PIN','A real card PIN is not required or collected.')}/><Row title="Cash Card Support" icon="help-circle" onPress={()=>go('support')}/></View>
+    <View style={ui.card}><Row title="Add Card To Apple Pay" leading={<DesignArtwork region={artwork.applePay} width={27} fallback="add-circle-outline"/>} onPress={()=>show('Apple Pay','Wallet integration is not available in this demo.')}/><Row title="Round Ups" leading={<DesignArtwork region={artwork.roundUps} width={27} fallback="arrow-up-circle-outline"/>} sub={prefs['Round Ups']?'On':'Off'} onPress={()=>toggle('Round Ups')}/><Row title="Lock Card" icon="lock-closed" end={<Switch accessibilityLabel="Lock demo card" accessibilityRole="switch" value={!!prefs['Lock Card']} onValueChange={()=>toggle('Lock Card')} trackColor={{true:C.green,false:'#c9ccc9'}}/>}/><Row title="Find an ATM" icon="locate-outline" onPress={()=>show('Find an ATM','This prototype does not request your location.')}/><Row title="Change PIN" icon="keypad" onPress={()=>show('Change PIN','A real card PIN is not required or collected.')}/><Row title="Cash Card Support" icon="help-circle" onPress={()=>go('support')}/></View>
   </Body></>;
   else if(screen==='payment') content=<><Header action={avatar}/><Body style={{flexGrow:1,justifyContent:'center'}}>{keyboard(amount)}<View style={ui.row}><Button label="Request" fill={C.shell} disabled={!cents} style={ui.fill} onPress={()=>move('Request',true)}/><Button label="Pay" disabled={!cents} style={ui.fill} onPress={()=>move('Pay',true)}/></View></Body></>;
   else if(screen==='transfer') content=<><Header title={mode} centered onBack={back}/><Body style={{flexGrow:1}}>
@@ -114,13 +109,13 @@ function Wallet() {
   return <SafeAreaView style={[ui.fill,{backgroundColor:greenSplash?C.splash:whiteHeader?C.white:screen==='card'?C.surface:C.shell}]} edges={showTabs?['top','left','right']:['top','left','right','bottom']}><StatusBar style={greenSplash?'light':'dark'}/>
     {Platform.OS==='web'&&!greenSplash&&<View style={{height:width<600?44:20}}/>}
     {content}
-    {showTabs&&<SafeAreaView style={s.nav} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}><TabGlyph id={id} color={id===active?C.ink:C.navIdle}/></Tap>)}</View></SafeAreaView>}
+    {showTabs&&<SafeAreaView style={s.nav} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}><TabGlyph id={id} selected={id===active}/></Tap>)}</View></SafeAreaView>}
     <Modal animationType="none" transparent visible={!!dialog} onRequestClose={()=>setDialog(null)}><View style={s.overlay}><View style={[ui.card,s.dialog]} accessibilityViewIsModal><Text accessibilityRole="header" style={tx.h2}>{dialog?.title}</Text><Text style={tx.muted}>{dialog?.detail}</Text><Button label="Done" onPress={()=>setDialog(null)}/></View></View></Modal>
   </SafeAreaView>;
 }
 const s=StyleSheet.create({
   avatarTarget:{height:44,width:44,alignItems:'center',justifyContent:'center',borderRadius:22},
-  avatar:{height:33,width:33,borderRadius:17,backgroundColor:'#a59c8f'},
+  avatar:{borderRadius:17,backgroundColor:'#a59c8f'},
   moneyBody:{paddingTop:20,gap:16},
   balance:{borderRadius:17,paddingHorizontal:16,paddingTop:7,paddingBottom:16,minHeight:203},
   shortLink:{minHeight:44,flexDirection:'row',alignItems:'center',gap:7,flexShrink:1},
@@ -129,14 +124,12 @@ const s=StyleSheet.create({
   tiles:{flexDirection:'row',flexWrap:'wrap',gap:16},
   moneyTile:{flexGrow:1,flexBasis:'46%',minWidth:128,minHeight:182,padding:16,borderRadius:17,justifyContent:'space-between',gap:7},
   tileHeading:{minHeight:26,gap:6},
-  art:{height:108,marginHorizontal:-8,marginBottom:-8},
+  art:{marginHorizontal:-8,marginBottom:-8,alignItems:'center'},
   savingsArt:{gap:4,alignItems:'flex-start'},
   savingsValue:{fontSize:24,fontWeight:'700',lineHeight:27,letterSpacing:-.5,color:C.ink},
   visa:{height:218,padding:16,justifyContent:'space-between',borderRadius:24,boxShadow:'0px 5px 8px rgba(0,0,0,0.12)'},
-  visaLogo:{fontWeight:'900',fontStyle:'italic',fontSize:28,color:'#111'},
+  cardDetails:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',alignSelf:'flex-end',margin:-8},
   offerCard:{minHeight:98,paddingHorizontal:18},
-  offerBadges:{flexDirection:'row',alignItems:'center'},
-  overlap:{marginLeft:-6},
   placeholder:{minHeight:230,padding:24,alignItems:'center',justifyContent:'center',gap:14},
   center:{textAlign:'center'},
   keypad:{width:'100%',maxWidth:480,alignSelf:'center',gap:22,paddingVertical:10},
@@ -148,7 +141,7 @@ const s=StyleSheet.create({
   nav:{backgroundColor:C.white,borderTopWidth:1,borderColor:C.line,boxShadow:'0px -5px 9px rgba(0,0,0,0.025)'},
   navInner:{width:'100%',maxWidth:850,alignSelf:'center',flexDirection:'row',paddingHorizontal:11,paddingTop:3,paddingBottom:Platform.OS==='web'?12:3},
   navItem:{minHeight:51,flex:1,justifyContent:'center',alignItems:'center',borderRadius:12},
-  dollar:{fontSize:29,fontWeight:'800',fontStyle:'italic'},
+  activeDot:{position:'absolute',bottom:5,width:4,height:4,borderRadius:2,backgroundColor:C.ink},
   overlay:{flex:1,padding:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,.36)'},
   dialog:{width:'100%',maxWidth:410,padding:23,gap:17}
 });

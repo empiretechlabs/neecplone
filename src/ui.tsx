@@ -26,8 +26,8 @@ export function Header({title,onBack,onClose,action,centered=false,surface}:{tit
   </View></View>;
 }
 export function Body({children,style,surface}:{children:ReactNode;style?:StyleProp<ViewStyle>;surface?:string}) {return <ScrollView style={[ui.fill,{backgroundColor:surface}]} keyboardShouldPersistTaps="handled" contentContainerStyle={[ui.page,ui.stack,style]}>{children}</ScrollView>;}
-export function Row({title,sub,icon,end,onPress}:{title:string;sub?:string;icon?:IconName;end?:ReactNode;onPress?:()=>void}) {
-  const inner=<>{icon&&<Icon name={icon}/>}<View style={ui.fill}><Text style={tx.h3}>{title}</Text>{sub&&<Text style={tx.small}>{sub}</Text>}</View>{end??(onPress&&<Icon name="chevron-forward" color={C.faint} size={18}/>)}</>;
+export function Row({title,sub,icon,leading,end,onPress}:{title:string;sub?:string;icon?:IconName;leading?:ReactNode;end?:ReactNode;onPress?:()=>void}) {
+  const inner=<>{leading??(icon&&<Icon name={icon}/>)}<View style={ui.fill}><Text style={tx.h3}>{title}</Text>{sub&&<Text style={tx.small}>{sub}</Text>}</View>{end??(onPress&&<Icon name="chevron-forward" color={C.faint} size={18}/>)}</>;
   return onPress?<Tap style={styles.row} onPress={onPress} label={sub?`${title}, ${sub}`:title}>{inner}</Tap>:<View style={styles.row}>{inner}</View>;
 }
 export function Check({label,on,toggle,side}:{label:string;on:boolean;toggle:()=>void;side?:ReactNode}) {

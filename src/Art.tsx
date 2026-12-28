@@ -1,10 +1,13 @@
-import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { C } from './ui';
+import { artwork, DesignArtwork } from './DesignArtwork';
 
 export type ArtKind = 'Savings'|'Buy bitcoin'|'Invest in stocks'|'Free tax filing';
+const regions = {
+  Savings: artwork.savings,
+  'Buy bitcoin': artwork.bitcoin,
+  'Invest in stocks': artwork.invest,
+  'Free tax filing': artwork.tax,
+} as const;
+
 export function Art({kind}:{kind:ArtKind}) {
-  if(kind==='Savings') return <Svg width={61} height={61} viewBox="0 0 72 72" accessible={false}><Circle cx={36} cy={36} r={35} fill="#7fce61"/><Circle cx={36} cy={39} r={30} fill="#4f813c"/><Circle cx={36} cy={36} r={24} fill="#000000"/><Circle cx={36} cy={36} r={13} stroke="#f4fff4" strokeWidth={2.6}/><Circle cx={36} cy={37} r={9} fill="#6cbd4c"/><Ellipse cx={35} cy={33} rx={7} ry={3} fill="#a1df78"/>{[0,45,90,135,180,225,270,315].map(v=><Path key={v} transform={`rotate(${v},36,36)`} d="M36 15v6" stroke="#fff" strokeWidth={2.5} strokeLinecap="round"/>)}</Svg>;
-  if(kind==='Buy bitcoin') return <Svg width="100%" height="100%" viewBox="0 0 180 126" preserveAspectRatio="xMidYMax meet" accessible={false}><Rect x={0} y={19} width={180} height={107} rx={13} fill={C.artwork}/>{[127,96,61,22].map((y,i)=><G key={y} transform={`rotate(${-5+i*2},90,${y})`}><Ellipse cx={91} cy={y+8} rx={63} ry={19} fill="#000000"/><Ellipse cx={91} cy={y} rx={63} ry={21} fill={['#0b42e7','#3880f7','#4ca7f8','#61d1fb'][i]} stroke={i===3?'white':'#86dbff'} strokeWidth={2}/><SvgText x={91} y={y+10} textAnchor="middle" fill={i===3?'white':'#1e62df'} fontWeight="bold" fontSize={33}>₿</SvgText></G>)}</Svg>;
-  if(kind==='Invest in stocks') return <Svg width="100%" height="100%" viewBox="0 0 180 126" preserveAspectRatio="xMidYMax meet" accessible={false}><Rect x={0} y={19} width={180} height={107} rx={13} fill={C.artwork}/><Path d="M0 59C23 37 33 78 60 53S103 81 131 31 166 0 180 0v126H0Z" fill="#ebbff0"/><Path d="M0 86C29 58 33 111 72 75S115 94 146 55 171 45 180 48v66" stroke="#f6deff" strokeWidth={5} fill="none"/><Path d="M0 78C24 51 42 94 68 76S110 81 138 57 170 43 180 48v78H0Z" fill="#be91ed"/><Path d="M0 108C26 76 41 97 61 101 90 108 95 73 124 76s41-21 56-19v69H0Z" fill="#9164ec"/><Path d="M0 126c27-38 44-22 66-17 31 7 47-8 69-20s30-9 45-10v33q0 14-14 14Z" fill="#6538eb"/><Path d="M40 60q12-6 17-7m96-39q12-11 25-13M0 124q6-9 14-11m124-20q5-6 15-12m13-17q8-5 14-4" stroke="#111" strokeWidth={3.5} fill="none"/></Svg>;
-  return <Svg width="100%" height="100%" viewBox="0 0 180 126" preserveAspectRatio="xMidYMax meet" accessible={false}><Rect x={0} y={50} width={180} height={76} rx={13} fill={C.artwork}/><Path d="M1 82h93l24 44H22Z" fill="#b79042"/><Path d="M23 57h97l33 69H60Z" fill="#f0d566"/><Path d="M47 32h89l43 80q4 14-11 14H93Z" fill="#f9ec6a"/><Path d="M76 43h41l5 7H80Z" fill="#fff"/><Path d="M76 59h73m-69 6h69m-65 7h66m-61 8h65m-55 27h63m-59 7h37m-34 5h32m-30-42 15 27m9-28 14 29" stroke="#dfbc48" strokeWidth={2}/><Path d="M15 102h31m-12 6h23m-16 7h31" stroke="#fff" strokeWidth={4}/></Svg>;
+  return <DesignArtwork region={regions[kind]} width={kind==='Savings'?62:'100%'} style={{maxWidth:194}}/>;
 }
