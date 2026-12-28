@@ -84,7 +84,7 @@ function Wallet({signOut}:{signOut:()=>void}) {
     <View style={s.tiles}>{tools.map(({title,page})=><Tap key={page} label={title} onPress={()=>go(page)} style={[ui.card,s.moneyTile]}><View style={[ui.split,s.tileHeading]}><Text style={[tx.h3,ui.fill]}>{title}</Text><DesignArtwork region={artwork.chevron} width={11} fallback="chevron-forward"/></View>{title==='Savings'?<View style={s.savingsArt}><Art kind={title}/><Text style={s.savingsValue}>{money(ledger.savings)}</Text><Text style={tx.small}>Save for a goal</Text></View>:<View style={s.art}><Art kind={title}/></View>}</Tap>)}</View>
   </Body></>;
   else if(screen==='card') content=<><Header title="Cash Card" action={avatar}/><Body>
-    <CashCard tag={profile.tag} locked={!!prefs['Lock Card']} onDetails={()=>show('Demo Cash Card',`$${profile.tag} · •••• 0000\n${prefs['Lock Card']?'Locked':'Preparing card'}\nThis sample card cannot be used for purchases.`)}/>
+    <CashCard tag={profile.tag} locked={!!prefs['Lock Card']}/>
     <View style={ui.card}><Row title="Preparing Cash Card" sub="Arrives Soon" leading={<DesignArtwork region={artwork.preparing} width={30} fallback="card-outline"/>}/></View>
     <Tap label="Explore offers, Instant savings" onPress={()=>go('offers')} style={[ui.card,ui.row,s.offerCard]}>
       <DesignArtwork region={artwork.offerLogos} width={104} fallback="pricetags-outline"/>
