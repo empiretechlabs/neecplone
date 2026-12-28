@@ -10,6 +10,6 @@ npm run android   # Android emulator
 npm run verify    # type check, ledger tests, production web export
 ```
 
-The preview opens with the splash screen and demo sign-in. Choose a sample email or phone, tap Next, and use demo code `123456` to open the Money dashboard. Choose Create a demo profile instead to see the name, $Cashtag, and ZIP steps after the code. Your Account → Sign Out or reloading clears the session.
+The preview opens with the splash screen and demo sign-in. Choose a sample email or phone, tap Next, and use demo code `123456` to open the Money dashboard. Choose Create a demo profile instead to see the name, $Cashtag, and ZIP steps after the code. Activity includes fictional demo history with a net starting balance of zero. Your Account → Sign Out or reloading resets the session to these examples.
 
 The supplied Figma mockups are flattened images. DesignArtwork displays individual artwork regions from local image fills, not whole screens. Text, navigation, and forms use native components. The device supplies OS indicators and keyboard.

@@ -6,7 +6,8 @@ import { Account, Onboarding, type AccountPage, type OnboardPage, type Profile, 
 import { Art, type ArtKind } from './Art';
 import { artwork, DesignArtwork } from './DesignArtwork';
 import { Explore, type ExplorePage } from './Explore';
-import { debit, emptyLedger, money, parseAmount, record, type Entry, type Move } from './model';
+import { Activity, ActivityDetails } from './Activity';
+import { debit, demoLedger, money, parseAmount, record, type Entry, type Move } from './model';
 import { Body, Button, C, Header, Icon, Input, Row, Tap, tx, ui } from './ui';
 
 type Tab='money'|'card'|'payment'|'discover'|'activity';
@@ -37,17 +38,17 @@ function Wallet({signOut}:{signOut:()=>void}) {
     const timer=setTimeout(()=>setStack(['contact']),1200);
     return ()=>clearTimeout(timer);
   },[screen]);
-  const [ledger,setLedger]=useState(emptyLedger);
+  const [ledger,setLedger]=useState(demoLedger);
   const [profile,setProfile]=useState<Profile>(sampleProfile);
   const [prefs,setPrefs]=useState<Preferences>({'Email Notifications':true,Stock:true,'Security Lock':true,'Move money':true});
   const [amount,setAmount]=useState('0'),[mode,setMode]=useState<Move>('Add Cash'),[recipient,setRecipient]=useState(''),[memo,setMemo]=useState('');
   const [selected,setSelected]=useState<Entry|null>(null),[stock,setStock]=useState('Amazon');
   const [dialog,setDialog]=useState<{title:string;detail:string}|null>(null);
-  const [activityQuery,setActivityQuery]=useState('');
+  const [activityQuery,setActivityQuery]=useState<string|null>(null);
   const show=(title:string,detail:string)=>setDialog({title,detail});
   const go=(p:Page)=>setStack(prev=>prev[0]==='intro'?[p]:prev[prev.length-1]===p?prev:[...prev,p]);
   const back=()=>setStack(prev=>prev.length>1?prev.slice(0,-1):prev);
-  const tab=(t:Tab)=>setStack([t]);
+  const tab=(t:Tab)=>{setActivityQuery(null);setStack([t]);};
   const active=tabs.some(t=>t[0]===screen)?screen:screen==='offers'?'discover':'money';
   const toggle=(key:string)=>setPrefs(p=>({...p,[key]:!p[key]}));
   useEffect(()=>{
@@ -71,7 +72,6 @@ function Wallet({signOut}:{signOut:()=>void}) {
   }
   function schedule() {const at=Date.now();setLedger(prev=>record(prev,{id:Math.max(at,(prev.entries[0]?.id??0)+1),kind:'Schedule',name:stock,cents:1000,at}));tab('activity');}
   const avatar=<Tap onPress={()=>go('account')} label="Your Account" style={s.avatarTarget}><DesignArtwork region={artwork.avatar} width={34} style={s.avatar} fallback="person-circle-outline"/></Tap>;
-  const date=(at:number)=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(new Date(at));
   let content;
   if(onboarding.includes(screen as OnboardPage)) content=<Onboarding screen={screen as OnboardPage} profile={profile} setProfile={setProfile} go={go} back={back} close={()=>tab('money')} info={show}/>;
   else if(account.includes(screen as AccountPage)) content=<Account key={screen} screen={screen as AccountPage} profile={profile} setProfile={setProfile} preferences={prefs} toggle={toggle} go={go} back={back} close={()=>tab(tabs.some(t=>t[0]===stack[0])?stack[0] as Tab:'money')} info={show} signOut={signOut}/>;
@@ -133,21 +133,20 @@ function Wallet({signOut}:{signOut:()=>void}) {
       </Body>
     </KeyboardAvoidingView>;
   }
-  else if(screen==='activity') {
-    const filtered=ledger.entries.filter(e=>`${e.name} ${e.kind} ${e.memo??''}`.toLowerCase().includes(activityQuery.trim().toLowerCase()));
-    content=<><Header title="Activity" action={avatar}/><Body><Input label="Search activity" search value={activityQuery} onChangeText={setActivityQuery}/>{filtered.length?<View style={ui.card}>{filtered.map(e=><Row key={e.id} title={e.name} sub={`${e.kind} · ${date(e.at)}`} icon={e.kind==='Schedule'?'calendar-outline':'swap-vertical-outline'} onPress={()=>{setSelected(e);go('entry');}} end={<Text style={tx.h3}>{e.kind==='Add Cash'?'+':debit(e.kind)?'−':''}{money(e.cents)}</Text>}/>)}</View>:<View style={[ui.card,s.placeholder]}><Icon name="time-outline" size={42} color={C.muted}/><Text style={tx.h2}>{ledger.entries.length?'No matching activity':'No activity yet'}</Text><Text style={[tx.small,s.center]}>{ledger.entries.length?'Try a different search.':'Demo transactions you make here will appear here.'}</Text></View>}</Body></>;
-  }
-  else if(screen==='entry'&&selected) content=<><Header title="Activity details" onBack={back} centered/><Body><View style={[ui.card,s.placeholder]}><Icon name="checkmark-circle" color={C.darkGreen} size={52}/><Text style={s.balanceValue}>{money(selected.cents)}</Text><Text style={tx.h2}>{selected.name}</Text><Text style={tx.muted}>{selected.kind} · {date(selected.at)}</Text>{selected.memo&&<Text style={tx.body}>{selected.memo}</Text>}<Text style={tx.small}>Simulated transaction</Text></View></Body></>;
-  else if(screen==='savings') content=<><Header title="Savings" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><Art kind="Savings"/><Text style={s.balanceValue}>{money(ledger.savings)}</Text><Text style={tx.h2}>Save for a goal</Text><Text style={[tx.muted,s.center]}>Move your demo cash into savings and track your progress.</Text><Button label="Add to Savings" onPress={()=>move('Save')}/></View></Body></>;
-  else if(screen==='bitcoin') content=<><Header title="Bitcoin" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:190,height:125}}><Art kind="Buy bitcoin"/></View><Text style={tx.title}>Buy bitcoin</Text><Text style={[tx.muted,s.center]}>Preview the onboarding screens. No bitcoin will be purchased or transferred.</Text><Button label="Buy bitcoin" fill={C.cyan} onPress={()=>go('verify')}/></View></Body></>;
-  else if(screen==='tax') content=<><Header title="Free tax filing" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:190,height:125}}><Art kind="Free tax filing"/></View><Text style={tx.title}>Free tax filing</Text><Text style={[tx.muted,s.center]}>This is a UI demonstration. Tax forms are not collected or filed.</Text></View></Body></>;
+  else if(screen==='activity') content=<Activity entries={ledger.entries} avatar={avatar}
+    query={activityQuery} search={setActivityQuery} open={entry=>{setSelected(entry);go('entry');}}
+    pay={()=>{setAmount('0');tab('payment');}}/>;
+  else if(screen==='entry'&&selected) content=<ActivityDetails entry={selected} back={back}/>;
+  else if(screen==='savings') content=<><Header title="Savings" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><Art kind="Savings"/><Text style={s.balanceValue}>{money(ledger.savings)}</Text><Text style={tx.h2}>Save for a goal</Text><Text style={[tx.muted,s.center]}>Move your demo cash into savings and track your progress.</Text><Button label="Add to Savings" style={s.wideButton} onPress={()=>move('Save')}/></View></Body></>;
+  else if(screen==='bitcoin') content=<><Header title="Bitcoin" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:180}}><Art kind="Buy bitcoin"/></View><Text style={tx.title}>Buy bitcoin</Text><Text style={[tx.muted,s.center]}>Preview the onboarding screens. No bitcoin will be purchased or transferred.</Text><Button label="Buy bitcoin" style={s.wideButton} fill={C.cyan} onPress={()=>go('verify')}/></View></Body></>;
+  else if(screen==='tax') content=<><Header title="Free tax filing" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:180}}><Art kind="Free tax filing"/></View><Text style={tx.title}>Free tax filing</Text><Text style={[tx.muted,s.center]}>This is a UI demonstration. Tax forms are not collected or filed.</Text></View></Body></>;
   else content=<><Header title="Account & Routing" centered onBack={back}/><Body><View style={ui.card}><Row title="Routing number" sub="Demo only • Not available" icon="business-outline"/><Row title="Account number" sub="Demo only • Not available" icon="card-outline"/></View></Body></>;
   const greenSplash=screen==='intro';
-  const white=['contact','code','name','tag','zip','verify','identity','discover','offers','stock-search','stock-order','payment','transfer'].includes(screen);
+  const white=['activity','entry','contact','code','name','tag','zip','verify','identity','discover','offers','stock-search','stock-order','payment','transfer'].includes(screen);
   const showTabs=tabs.some(t=>t[0]===screen)||['offers','stocks','stock-search','stock-monthly','stock-learn'].includes(screen);
   const whiteHeader=white||['notifications','security','stocks','stock-monthly','stock-learn'].includes(screen);
   return <SafeAreaView style={[ui.fill,{backgroundColor:greenSplash?C.splash:whiteHeader?C.white:screen==='card'?C.surface:C.shell}]} edges={showTabs?['top','left','right']:['top','left','right','bottom']}><StatusBar style={greenSplash?'light':'dark'}/>
-    {Platform.OS==='web'&&!greenSplash&&<View style={{height:width<600?44:20}}/>}
+    {Platform.OS==='web'&&!greenSplash&&<View style={{height:height<740?8:width<600?32:20}}/>}
     {content}
     {showTabs&&<SafeAreaView style={s.nav} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}><TabGlyph id={id} selected={id===active}/></Tap>)}</View></SafeAreaView>}
     <Modal animationType="none" transparent visible={!!dialog} onRequestClose={()=>setDialog(null)}><View style={s.overlay}><View style={[ui.card,s.dialog]} accessibilityViewIsModal><Text accessibilityRole="header" style={tx.h2}>{dialog?.title}</Text><Text style={tx.muted}>{dialog?.detail}</Text><Button label="Done" onPress={()=>setDialog(null)}/></View></View></Modal>
@@ -157,20 +156,21 @@ const s=StyleSheet.create({
   avatarTarget:{height:44,width:44,alignItems:'center',justifyContent:'center',borderRadius:22},
   avatar:{borderRadius:17,backgroundColor:'#a59c8f'},
   moneyBody:{paddingTop:20,gap:16},
-  balance:{borderRadius:17,paddingHorizontal:16,paddingTop:7,paddingBottom:16,minHeight:203},
+  balance:{boxShadow:'0px 4px 16px rgba(0,0,0,0.035)',borderRadius:17,paddingHorizontal:16,paddingTop:7,paddingBottom:16,minHeight:203},
   shortLink:{minHeight:44,flexDirection:'row',alignItems:'center',gap:7,flexShrink:1},
   balanceValue:{color:C.ink,fontSize:42,lineHeight:49,fontWeight:'700',letterSpacing:-1.55},
   actions:{marginTop:38,gap:16},
   tiles:{flexDirection:'row',flexWrap:'wrap',gap:16},
-  moneyTile:{flexGrow:1,flexBasis:'46%',minWidth:128,minHeight:182,padding:16,borderRadius:17,justifyContent:'space-between',gap:7},
+  moneyTile:{boxShadow:'0px 5px 18px rgba(0,0,0,0.045)',flexGrow:1,flexBasis:'46%',minWidth:128,minHeight:182,padding:16,borderRadius:17,justifyContent:'space-between',gap:7},
   tileHeading:{minHeight:26,gap:6},
   art:{marginHorizontal:-8,marginBottom:-8,alignItems:'center'},
   savingsArt:{gap:4,alignItems:'flex-start'},
   savingsValue:{fontSize:24,fontWeight:'700',lineHeight:27,letterSpacing:-.5,color:C.ink},
-  visa:{height:218,padding:16,justifyContent:'space-between',borderRadius:24,boxShadow:'0px 5px 8px rgba(0,0,0,0.12)'},
+  visa:{width:'100%',aspectRatio:1.59,maxWidth:450,alignSelf:'center',padding:16,justifyContent:'space-between',borderRadius:24,boxShadow:'0px 5px 8px rgba(0,0,0,0.12)'},
   cardDetails:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',alignSelf:'flex-end',margin:-8},
   offerCard:{minHeight:98,paddingHorizontal:18},
-  placeholder:{minHeight:230,padding:24,alignItems:'center',justifyContent:'center',gap:14},
+  placeholder:{minHeight:310,padding:28,alignItems:'center',justifyContent:'center',gap:14},
+  wideButton:{alignSelf:'stretch',marginTop:10},
   center:{textAlign:'center'},
   transferBody:{flexGrow:1,justifyContent:'center',maxWidth:480,paddingVertical:16,paddingBottom:16,gap:26},
   amountBlock:{alignItems:'center',gap:4},
@@ -187,7 +187,7 @@ const s=StyleSheet.create({
   transferFooter:{gap:12},
   transferButton:{minHeight:54},
   nav:{backgroundColor:C.white,borderTopWidth:1,borderColor:C.line,boxShadow:'0px -5px 9px rgba(0,0,0,0.025)'},
-  navInner:{width:'100%',maxWidth:850,alignSelf:'center',flexDirection:'row',paddingHorizontal:11,paddingTop:3,paddingBottom:Platform.OS==='web'?12:3},
+  navInner:{width:'100%',maxWidth:640,alignSelf:'center',flexDirection:'row',paddingHorizontal:11,paddingTop:3,paddingBottom:Platform.OS==='web'?12:3},
   navItem:{minHeight:51,flex:1,justifyContent:'center',alignItems:'center',borderRadius:12},
   activeDot:{position:'absolute',bottom:5,width:4,height:4,borderRadius:2,backgroundColor:C.ink},
   overlay:{flex:1,padding:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,.36)'},
