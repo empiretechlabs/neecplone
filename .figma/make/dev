@@ -1,4 +1,0 @@
-#!/bin/sh
-set -eu
-export EXPO_NO_TELEMETRY=1
-exec ./node_modules/.bin/expo start --web --host lan --port "${PORT:-3000}"

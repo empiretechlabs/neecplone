@@ -1,6 +1,6 @@
 node_modules/
 .expo/
-.figma/design-context/
+/.figma/
 dist/
 *.tsbuildinfo
 .env*
