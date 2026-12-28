@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Cash App UI Demo",
+    "slug": "neecplone",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "web": {"bundler": "metro", "output": "single"},
+    "ios": {"bundleIdentifier": "com.empiretechlabs.neecplone"},
+    "android": {"package": "com.empiretechlabs.neecplone"}
+  }
+}
