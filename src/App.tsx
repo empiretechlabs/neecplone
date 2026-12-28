@@ -4,7 +4,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Account, Onboarding, type AccountPage, type OnboardPage, type Profile, type Preferences } from './Account';
 import { Art, type ArtKind } from './Art';
-import { artwork, DesignArtwork } from './DesignArtwork';
+import { artwork, DesignArtwork, ProfilePhoto } from './DesignArtwork';
+import { CashCard } from './CashCard';
 import { Explore, type ExplorePage } from './Explore';
 import { Activity, ActivityDetails } from './Activity';
 import { debit, demoLedger, money, parseAmount, record, type Entry, type Move } from './model';
@@ -71,7 +72,7 @@ function Wallet({signOut}:{signOut:()=>void}) {
     setAmount('0');tab('activity');
   }
   function schedule() {const at=Date.now();setLedger(prev=>record(prev,{id:Math.max(at,(prev.entries[0]?.id??0)+1),kind:'Schedule',name:stock,cents:1000,at}));tab('activity');}
-  const avatar=<Tap onPress={()=>go('account')} label="Your Account" style={s.avatarTarget}><DesignArtwork region={artwork.avatar} width={34} style={s.avatar} fallback="person-circle-outline"/></Tap>;
+  const avatar=<Tap onPress={()=>go('account')} label="Your Account" style={s.avatarTarget}><ProfilePhoto size={36}/></Tap>;
   let content;
   if(onboarding.includes(screen as OnboardPage)) content=<Onboarding screen={screen as OnboardPage} profile={profile} setProfile={setProfile} go={go} back={back} close={()=>tab('money')} info={show}/>;
   else if(account.includes(screen as AccountPage)) content=<Account key={screen} screen={screen as AccountPage} profile={profile} setProfile={setProfile} preferences={prefs} toggle={toggle} go={go} back={back} close={()=>tab(tabs.some(t=>t[0]===stack[0])?stack[0] as Tab:'money')} info={show} signOut={signOut}/>;
@@ -83,7 +84,7 @@ function Wallet({signOut}:{signOut:()=>void}) {
     <View style={s.tiles}>{tools.map(({title,page})=><Tap key={page} label={title} onPress={()=>go(page)} style={[ui.card,s.moneyTile]}><View style={[ui.split,s.tileHeading]}><Text style={[tx.h3,ui.fill]}>{title}</Text><DesignArtwork region={artwork.chevron} width={11} fallback="chevron-forward"/></View>{title==='Savings'?<View style={s.savingsArt}><Art kind={title}/><Text style={s.savingsValue}>{money(ledger.savings)}</Text><Text style={tx.small}>Save for a goal</Text></View>:<View style={s.art}><Art kind={title}/></View>}</Tap>)}</View>
   </Body></>;
   else if(screen==='card') content=<><Header title="Cash Card" action={avatar}/><Body>
-    <View style={[ui.card,s.visa]}><Tap style={s.cardDetails} label="Card details" onPress={()=>show('Cash Card','This is a sample card. No real card number or security code is available.')}><DesignArtwork region={artwork.cardEye} width={27} fallback="eye-outline"/></Tap><View style={ui.split}><Text style={tx.muted}>•••• 0000</Text><DesignArtwork region={artwork.visa} width={74}/></View></View>
+    <CashCard tag={profile.tag} locked={!!prefs['Lock Card']} onDetails={()=>show('Demo Cash Card',`$${profile.tag} · •••• 0000\n${prefs['Lock Card']?'Locked':'Preparing card'}\nThis sample card cannot be used for purchases.`)}/>
     <View style={ui.card}><Row title="Preparing Cash Card" sub="Arrives Soon" leading={<DesignArtwork region={artwork.preparing} width={30} fallback="card-outline"/>}/></View>
     <Tap label="Explore offers, Instant savings" onPress={()=>go('offers')} style={[ui.card,ui.row,s.offerCard]}>
       <DesignArtwork region={artwork.offerLogos} width={104} fallback="pricetags-outline"/>
@@ -154,7 +155,6 @@ function Wallet({signOut}:{signOut:()=>void}) {
 }
 const s=StyleSheet.create({
   avatarTarget:{height:44,width:44,alignItems:'center',justifyContent:'center',borderRadius:22},
-  avatar:{borderRadius:17,backgroundColor:'#a59c8f'},
   moneyBody:{paddingTop:20,gap:16},
   balance:{boxShadow:'0px 4px 16px rgba(0,0,0,0.035)',borderRadius:17,paddingHorizontal:16,paddingTop:7,paddingBottom:16,minHeight:203},
   shortLink:{minHeight:44,flexDirection:'row',alignItems:'center',gap:7,flexShrink:1},
@@ -166,8 +166,6 @@ const s=StyleSheet.create({
   art:{marginHorizontal:-8,marginBottom:-8,alignItems:'center'},
   savingsArt:{gap:4,alignItems:'flex-start'},
   savingsValue:{fontSize:24,fontWeight:'700',lineHeight:27,letterSpacing:-.5,color:C.ink},
-  visa:{width:'100%',aspectRatio:1.59,maxWidth:450,alignSelf:'center',padding:16,justifyContent:'space-between',borderRadius:24,boxShadow:'0px 5px 8px rgba(0,0,0,0.12)'},
-  cardDetails:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',alignSelf:'flex-end',margin:-8},
   offerCard:{minHeight:98,paddingHorizontal:18},
   placeholder:{minHeight:310,padding:28,alignItems:'center',justifyContent:'center',gap:14},
   wideButton:{alignSelf:'stretch',marginTop:10},

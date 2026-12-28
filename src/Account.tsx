@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
-import { artwork, DesignArtwork } from './DesignArtwork';
+import { artwork, DesignArtwork, ProfilePhoto } from './DesignArtwork';
 import { Body, Button, C, Check, Circle, Header, Input, Row, Tap, tx, ui, type IconName } from './ui';
 
 export type AccountPage = 'account'|'settings'|'notifications'|'security'|'edit'|'support';
@@ -15,7 +15,7 @@ export function Account({screen,profile,setProfile,preferences,toggle,go,back,cl
   const [draft,setDraft]=useState(profile);
   if(screen==='account') return <><Header title="Your Account" onClose={close}/><Body>
     <View style={[ui.card,s.profileCard]}><View style={ui.split}><Tap style={s.profileAction} label="Demo QR code" onPress={()=>info('Your $Cashtag',`$${profile.tag} · Demo profile`)}><DesignArtwork region={artwork.qr} width={27} fallback="qr-code-outline"/></Tap><Tap style={s.profileAction} label="Share profile" onPress={()=>info('Share profile',`$${profile.tag} is a demo profile.`)}><DesignArtwork region={artwork.share} width={27} fallback="share-outline"/></Tap></View>
-    <View style={[s.center,{marginTop:-34}]}><DesignArtwork region={artwork.profile} width={72} style={{borderRadius:36}} fallback="person-circle-outline"/><Text style={tx.h2}>{profile.first} {profile.last}</Text><Text style={tx.small}>${profile.tag}</Text></View>
+    <View style={[s.center,{marginTop:-34}]}><ProfilePhoto size={84}/><Text style={tx.h2}>{profile.first} {profile.last}</Text><Text style={tx.small}>${profile.tag}</Text></View>
     <Button label="Edit Profile" fill={C.shell} onPress={()=>go('edit')}/></View>
     <View style={ui.card}><Row title="Invite friends" sub="Get $5" leading={<DesignArtwork region={artwork.invite} width={50} fallback="add-circle"/>} onPress={()=>info('Invite friends','Referral rewards are not available in this demo.')}/></View>
     <Text style={[tx.caps,s.groupLabel]}>ACCOUNT & SETTINGS</Text><View style={{marginHorizontal:-20}}>{topRows.map(([title,icon,next],i)=><Row key={title} title={title} icon={icon} leading={accountIcons[i]&&<DesignArtwork region={accountIcons[i]} width={26} fallback={icon}/>} onPress={()=>next?go(next):info(title,'This account uses simulated data. No personal or banking information is collected.')} end={title==='Favorites'?<Text style={[s.green,{backgroundColor:'#e5fbec',paddingHorizontal:12,paddingVertical:5,borderRadius:18}]}>New</Text>:undefined}/>)}</View>

@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Icon from '@expo/vector-icons/Ionicons';
 
+export function ProfilePhoto({size}:{size:number}) {
+  return <Image source={require('../public/assets/member.jpg')} accessible={false}
+    style={{width:size,height:size,borderRadius:size/2}}/>;
+}
+
 // These are the unmodified image fills exported by Figma, not rendered node
 // screenshots. Only decorative regions are visible; controls and copy are native.
 const fills = {
@@ -66,7 +71,6 @@ export const artwork = {
   bitcoin: ['money', 136, 265, 100, 70],
   invest: ['money', 17, 393, 100, 70],
   tax: ['money', 136, 406, 100, 57],
-  avatar: ['money', 221, 40, 22, 22],
   chevron: ['money', 105, 237, 7, 10],
   routing: ['money', 221, 96, 8, 10],
   bankOn: ['money', 22, 499, 18, 18],
@@ -91,7 +95,6 @@ export const artwork = {
   ge: ['stocks', 49, 285, 67, 102],
   coke: ['stocks', 123, 277, 68, 102],
   walmart: ['stocks', 198, 285, 52, 102],
-  profile: ['account', 100, 98, 51, 51],
   qr: ['account', 27, 92, 17, 21],
   share: ['account', 203, 94, 17, 21],
   invite: ['account', 24, 280, 33, 34],
