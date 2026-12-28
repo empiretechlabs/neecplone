@@ -7,7 +7,7 @@ const contacts=[
   ['Avery Brooks','demoAvery','#027664'],['Eli Parker','demoEli','#974828'],
   ['Sam Rivera','demoSam','#684bad'],['Noah Taylor','demoNoah','#a3314b'],
 ];
-export const charcoal='#19191c';
+
 const native=Platform.OS!=='web';
 
 function SelectionMark(){
@@ -18,7 +18,7 @@ function SelectionMark(){
     return ()=>pop.stop();
   },[scale]);
   return <Animated.View style={[ui.center,s.check,s.checked,{transform:[{scale}]}]}>
-    <Icon name="checkmark" size={17} color={charcoal}/>
+    <Icon name="checkmark" size={17} color={C.shell}/>
   </Animated.View>;
 }
 
@@ -54,9 +54,9 @@ export function RecipientPicker({mode,amount,recipient,select,memo,note,insuffic
       </View>
       <View style={s.line}><Text style={s.title}>To</Text>
         {recipient?<Tap label="Clear recipient" style={[ui.fill,ui.split]} onPress={()=>{select('');setQuery('');}}><Text style={s.selected}>{recipient}</Text><Icon name="close-circle" color={C.green}/></Tap>:
-          <TextInput accessibilityLabel="Find a demo contact" value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Demo name or $Cashtag" placeholderTextColor="#99999f"/>}
+          <TextInput keyboardAppearance="dark" accessibilityLabel="Find a demo contact" value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Demo name or $Cashtag" placeholderTextColor="#99999f"/>}
       </View>
-      <View style={s.line}><Text style={s.title}>For</Text><TextInput accessibilityLabel="Note" value={memo} onChangeText={note} style={s.input} placeholder="Add a note" placeholderTextColor="#99999f"/></View>
+      <View style={s.line}><Text style={s.title}>For</Text><TextInput keyboardAppearance="dark" accessibilityLabel="Note" value={memo} onChangeText={note} style={s.input} placeholder="Add a note" placeholderTextColor="#99999f"/></View>
       <View style={s.line}><Text style={s.title}>Send as</Text><Text style={[s.darkText,s.cash]}>Cash</Text></View>
       {insufficient&&<Text style={s.warning}>Add demo cash from Money before paying.</Text>}
     </View>
@@ -78,7 +78,7 @@ const s=StyleSheet.create({
   amount:{fontWeight:'700',textAlign:'center',letterSpacing:-2,color:'white'},panel:{paddingBottom:0},
   title:{fontSize:16,fontWeight:'600',color:'white'},caption:{fontSize:14,lineHeight:21,color:'#b5b5bb'},
   close:{height:48,width:74,justifyContent:'center'},confirm:{...ui.center,minWidth:74,minHeight:44,backgroundColor:C.green,borderRadius:24,paddingHorizontal:12},
-  darkText:{color:charcoal,fontWeight:'700',fontSize:15},line:{...ui.row,minHeight:56,borderBottomWidth:1,borderColor:'#2a2a30'},
+  darkText:{color:C.shell,fontWeight:'700',fontSize:15},line:{...ui.row,minHeight:56,borderBottomWidth:1,borderColor:'#2a2a30'},
   input:{flex:1,minWidth:0,fontSize:16,color:'white',minHeight:44},selected:{color:C.green,fontSize:16,fontWeight:'600'},
   cash:{backgroundColor:C.green,paddingHorizontal:17,paddingVertical:7,borderRadius:20},warning:{color:'#ffafa6',marginVertical:8},
   section:{marginHorizontal:-20,paddingHorizontal:20,paddingVertical:10,backgroundColor:'#303035',color:'#ddd',fontSize:12,fontWeight:'700',letterSpacing:1,marginBottom:8},

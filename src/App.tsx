@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Account, Onboarding, type AccountPage, type OnboardPage, type Profile, type Preferences } from './Account';
 import { Art, type ArtKind } from './Art';
 import { artwork, DesignArtwork, ProfilePhoto } from './DesignArtwork';
-import { AnimatedAmount, charcoal, RecipientPicker } from './RecipientPicker';
+import { AnimatedAmount, RecipientPicker } from './RecipientPicker';
 import { CashCard } from './CashCard';
 import { Explore, type ExplorePage } from './Explore';
 import { Activity, ActivityDetails } from './Activity';
@@ -24,7 +24,7 @@ const keys=['1','2','3','4','5','6','7','8','9','.','0','delete'];
 
 function TabGlyph({id,selected}:{id:Tab;selected:boolean}) {
   const regions={money:selected?artwork.bankOn:artwork.bankOff,card:selected?artwork.cardOn:artwork.cardOff,payment:artwork.pay,discover:selected?artwork.discoverOn:artwork.discoverOff,activity:artwork.activity};
-  return <><DesignArtwork region={regions[id]} width={28} fallback={({money:'business-outline',card:'card-outline',payment:'cash-outline',discover:'search-outline',activity:'time-outline'} as const)[id]}/>{selected&&(id==='payment'||id==='activity')&&<View style={s.activeDot}/>}</>;
+  return <DesignArtwork region={regions[id]} width={28} style={{opacity:selected?1:.53}}/>;
 }
 
 export default function App() {
@@ -80,7 +80,7 @@ function Wallet({signOut}:{signOut:()=>void}) {
   else if(explore.includes(screen as ExplorePage)) content=<Explore key={screen} screen={screen as ExplorePage} go={go} back={back} avatar={avatar} info={show} schedule={schedule} stockName={stock} pick={name=>{setStock(name);go('stock-order');}}/>;
   else if(screen==='money') content=<><Header title="Money" action={avatar}/><Body style={s.moneyBody}>
     <View style={[ui.card,s.balance]}><View style={ui.split}><Text style={tx.h3}>Cash Balance</Text><Tap label="Account and routing" onPress={()=>go('routing')} style={s.shortLink}><Text style={tx.small}>Account &amp; Routing</Text><DesignArtwork region={artwork.routing} width={12} fallback="chevron-forward"/></Tap></View><Text accessibilityLabel={`Cash balance ${money(ledger.balance)}`} style={s.balanceValue}>{money(ledger.balance)}</Text>
-      <View style={[ui.row,s.actions]}><Button label="Add Cash" fill={C.shell} onPress={()=>move('Add Cash')} style={ui.fill}/><Button label="Cash Out" fill={C.shell} onPress={()=>move('Cash Out')} style={ui.fill}/></View>
+      <View style={[ui.row,s.actions]}><Button label="Add Cash" fill={C.control} onPress={()=>move('Add Cash')} style={ui.fill}/><Button label="Cash Out" fill={C.control} onPress={()=>move('Cash Out')} style={ui.fill}/></View>
     </View>
     <View style={s.tiles}>{tools.map(({title,page})=><Tap key={page} label={title} onPress={()=>go(page)} style={[ui.card,s.moneyTile]}><View style={[ui.split,s.tileHeading]}><Text style={[tx.h3,ui.fill]}>{title}</Text><DesignArtwork region={artwork.chevron} width={11} fallback="chevron-forward"/></View>{title==='Savings'?<View style={s.savingsArt}><Art kind={title}/><Text style={s.savingsValue}>{money(ledger.savings)}</Text><Text style={tx.small}>Save for a goal</Text></View>:<View style={s.art}><Art kind={title}/></View>}</Tap>)}</View>
   </Body></>;
@@ -91,7 +91,7 @@ function Wallet({signOut}:{signOut:()=>void}) {
       <DesignArtwork region={artwork.offerLogos} width={104} fallback="pricetags-outline"/>
       <View style={ui.fill}><Text style={tx.h3}>Explore offers</Text><Text style={tx.muted}>Instant savings</Text></View><Icon name="chevron-forward" size={19}/>
     </Tap>
-    <View style={{marginHorizontal:-20}}><Row title="Add Card To Apple Pay" leading={<DesignArtwork region={artwork.applePay} width={27} fallback="add-circle-outline"/>} onPress={()=>show('Apple Pay','Wallet integration is not available in this demo.')}/><Row title="Round Ups" leading={<DesignArtwork region={artwork.roundUps} width={27} fallback="arrow-up-circle-outline"/>} end={<View style={ui.row}><Text style={tx.small}>{prefs['Round Ups']?'On':'Off'}</Text><Icon name="chevron-forward" size={17}/></View>} onPress={()=>toggle('Round Ups')}/><Row title="Lock Card" icon="lock-closed" end={<Switch accessibilityLabel="Lock demo card" accessibilityRole="switch" value={!!prefs['Lock Card']} onValueChange={()=>toggle('Lock Card')} trackColor={{true:C.green,false:'#c9ccc9'}}/>}/><Row title="Find an ATM" icon="locate-outline" onPress={()=>show('Find an ATM','This prototype does not request your location.')}/><Row title="Change PIN" icon="keypad" onPress={()=>show('Change PIN','A real card PIN is not required or collected.')}/><Row title="Cash Card Support" icon="help-circle" onPress={()=>go('support')}/></View>
+    <View style={{marginHorizontal:-20}}><Row title="Add Card To Apple Pay" leading={<DesignArtwork region={artwork.applePay} width={27} fallback="add-circle-outline"/>} onPress={()=>show('Apple Pay','Wallet integration is not available in this demo.')}/><Row title="Round Ups" leading={<DesignArtwork region={artwork.roundUps} width={27} fallback="arrow-up-circle-outline"/>} end={<View style={ui.row}><Text style={tx.small}>{prefs['Round Ups']?'On':'Off'}</Text><Icon name="chevron-forward" size={17}/></View>} onPress={()=>toggle('Round Ups')}/><Row title="Lock Card" icon="lock-closed" end={<Switch accessibilityLabel="Lock demo card" accessibilityRole="switch" value={!!prefs['Lock Card']} onValueChange={()=>toggle('Lock Card')} trackColor={{true:C.green,false:C.control}}/>}/><Row title="Find an ATM" icon="locate-outline" onPress={()=>show('Find an ATM','This prototype does not request your location.')}/><Row title="Change PIN" icon="keypad" onPress={()=>show('Change PIN','A real card PIN is not required or collected.')}/><Row title="Cash Card Support" icon="help-circle" onPress={()=>go('support')}/></View>
   </Body></>;
   else if(screen==='payment'||screen==='transfer') {
     const payment=screen==='payment';
@@ -115,7 +115,7 @@ function Wallet({signOut}:{signOut:()=>void}) {
             const all=n==='All';
             const selected=amount===(all?fullBalance:String(n));
             return <Tap key={n} label={all?'All available cash':`$${n}`} selected={selected} onPress={()=>setAmount(all?fullBalance:String(n))} style={[s.preset,selected&&s.selectedPreset]}>
-              <Text style={[tx.h3,selected&&{color:C.white}]}>{all?'All':`$${n}`}</Text>
+              <Text style={[tx.h3,selected&&{color:C.shell}]}>{all?'All':`$${n}`}</Text>
             </Tap>;
           })}</View>}
           <View style={s.keys}>{keys.map(k=><Tap key={k} label={k==='delete'?'Delete digit':k==='.'?'Decimal point':k} onPress={()=>key(k)} style={[s.key,{height:Math.max(48,Math.min(78,height*.078))}]}>
@@ -123,8 +123,8 @@ function Wallet({signOut}:{signOut:()=>void}) {
           </Tap>)}</View>
         <View style={s.transferFooter}>
           {payment?<View style={ui.row}>
-            <Button label="Request" fill="#3b3b40" color="white" reference disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Request',true)}/>
-            <Button label="Pay" fill="#3b3b40" color="white" reference disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Pay',true)}/>
+            <Button label="Request" fill="#3b3b40" color="white" disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Request',true)}/>
+            <Button label="Pay" fill="#3b3b40" color="white" disabled={!cents} style={[ui.fill,s.transferButton]} onPress={()=>move('Pay',true)}/>
           </View>:<Button label={cents?`${mode} ${money(cents)}`:mode} style={s.transferButton} onPress={submit} disabled={!cents||insufficient}/>}
           {insufficient?<Text accessibilityRole="alert" style={[tx.small,s.center,{color:C.red}]}>Not enough demo cash. Add cash from Money first.</Text>:<Text style={[tx.small,s.center,payment&&{color:"#bbb"}]}>Demo only · No money will move.</Text>}
         </View>
@@ -139,15 +139,12 @@ function Wallet({signOut}:{signOut:()=>void}) {
   else if(screen==='bitcoin') content=<><Header title="Bitcoin" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:180}}><Art kind="Buy bitcoin"/></View><Text style={tx.title}>Buy bitcoin</Text><Text style={[tx.muted,s.center]}>Preview the onboarding screens. No bitcoin will be purchased or transferred.</Text><Button label="Buy bitcoin" style={s.wideButton} fill={C.cyan} onPress={()=>go('verify')}/></View></Body></>;
   else if(screen==='tax') content=<><Header title="Free tax filing" centered onBack={back}/><Body><View style={[ui.card,s.placeholder]}><View style={{width:180}}><Art kind="Free tax filing"/></View><Text style={tx.title}>Free tax filing</Text><Text style={[tx.muted,s.center]}>This is a UI demonstration. Tax forms are not collected or filed.</Text></View></Body></>;
   else content=<><Header title="Account & Routing" centered onBack={back}/><Body><View style={ui.card}><Row title="Routing number" sub="Demo only • Not available" icon="business-outline"/><Row title="Account number" sub="Demo only • Not available" icon="card-outline"/></View></Body></>;
-  const dark=screen==='payment'||(screen==='transfer'&&(mode==='Pay'||mode==='Request'));
   const greenSplash=screen==='intro';
-  const white=['activity','entry','contact','code','name','tag','zip','verify','identity','discover','offers','stock-search','stock-order','payment','transfer'].includes(screen);
   const showTabs=tabs.some(t=>t[0]===screen)||['offers','stocks','stock-search','stock-monthly','stock-learn'].includes(screen);
-  const whiteHeader=white||['notifications','security','stocks','stock-monthly','stock-learn'].includes(screen);
-  return <SafeAreaView style={[ui.fill,{backgroundColor:dark?charcoal:greenSplash?C.splash:whiteHeader?C.white:screen==='card'?C.surface:C.shell}]} edges={showTabs?['top','left','right']:['top','left','right','bottom']}><StatusBar style={dark||greenSplash?'light':'dark'}/>
+  return <SafeAreaView style={[ui.fill,{backgroundColor:greenSplash?C.splash:C.shell}]} edges={showTabs?['top','left','right']:['top','left','right','bottom']}><StatusBar style="light"/>
     {Platform.OS==='web'&&!greenSplash&&<View style={{height:height<740?8:width<600?32:20}}/>}
     {content}
-    {showTabs&&<SafeAreaView style={[s.nav,dark&&{backgroundColor:charcoal,borderColor:'#29292d'}]} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}>{dark?(id==='payment'?<Text style={{fontSize:27,fontWeight:'800',color:C.white}}>$</Text>:<Icon name={({money:'business-outline',card:'card-outline',discover:'search',activity:'time-outline'} as const)[id]} size={24} color="#aaaab0"/>):<TabGlyph id={id} selected={id===active}/>}</Tap>)}</View></SafeAreaView>}
+    {showTabs&&<SafeAreaView style={s.nav} edges={['bottom']}><View style={s.navInner}>{tabs.map(([id,label])=><Tap key={id} label={label} selected={id===active} onPress={()=>tab(id)} style={s.navItem}><TabGlyph id={id} selected={id===active}/></Tap>)}</View></SafeAreaView>}
     <Modal animationType="none" transparent visible={!!dialog} onRequestClose={()=>setDialog(null)}><View style={s.overlay}><View style={[ui.card,s.dialog]} accessibilityViewIsModal><Text accessibilityRole="header" style={tx.h2}>{dialog?.title}</Text><Text style={tx.muted}>{dialog?.detail}</Text><Button label="Done" onPress={()=>setDialog(null)}/></View></View></Modal>
   </SafeAreaView>;
 }
@@ -175,16 +172,15 @@ const s=StyleSheet.create({
   key:{flexBasis:'33.33%',alignItems:'center',justifyContent:'center',borderRadius:24},
   keyText:{fontSize:28,color:C.ink,fontWeight:'600',fontVariant:['tabular-nums']},
   quick:{flexDirection:'row',gap:8},
-  preset:{flex:1,minHeight:44,borderRadius:24,backgroundColor:C.shell,alignItems:'center',justifyContent:'center'},
-  selectedPreset:{backgroundColor:C.ink},
+  preset:{flex:1,minHeight:44,borderRadius:24,backgroundColor:C.control,alignItems:'center',justifyContent:'center'},
+  selectedPreset:{backgroundColor:C.green},
   demo:{fontWeight:'700',fontSize:12,color:C.green,letterSpacing:1.2},
   currency:{color:C.white,backgroundColor:'#38383d',borderRadius:16,paddingHorizontal:16,paddingVertical:5,overflow:'hidden'},
   transferFooter:{gap:12},
   transferButton:{minHeight:54},
-  nav:{backgroundColor:C.white,borderTopWidth:1,borderColor:C.line,boxShadow:'0px -5px 9px rgba(0,0,0,0.025)'},
+  nav:{backgroundColor:C.shell,borderTopWidth:1,borderColor:C.line,boxShadow:'0px -5px 9px rgba(0,0,0,0.025)'},
   navInner:{width:'100%',maxWidth:640,alignSelf:'center',flexDirection:'row',paddingHorizontal:11,paddingTop:3,paddingBottom:Platform.OS==='web'?12:3},
   navItem:{minHeight:51,flex:1,justifyContent:'center',alignItems:'center',borderRadius:12},
-  activeDot:{position:'absolute',bottom:5,width:4,height:4,borderRadius:2,backgroundColor:C.ink},
-  overlay:{flex:1,padding:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,.36)'},
+  overlay:{flex:1,padding:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,.68)'},
   dialog:{width:'100%',maxWidth:410,padding:23,gap:17}
 });

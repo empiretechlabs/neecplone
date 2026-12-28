@@ -26,11 +26,11 @@ export function CashCard({tag,locked}:{tag:string;locked:boolean}) {
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg accessible={false} width="100%" height="100%" viewBox="0 0 360 226">
         <Defs>
-          <LinearGradient id="pearl" x1="0%" y1="0%" x2="85%" y2="100%">
-            <Stop offset="0" stopColor="#fff"/>
-            <Stop offset=".38" stopColor="#f5f6fa"/>
-            <Stop offset=".64" stopColor="#e5ebee"/>
-            <Stop offset=".92" stopColor="#fff"/>
+          <LinearGradient id="graphite" x1="0%" y1="0%" x2="85%" y2="100%">
+            <Stop offset="0" stopColor="#404248"/>
+            <Stop offset=".38" stopColor="#292a30"/>
+            <Stop offset=".64" stopColor="#383a42"/>
+            <Stop offset=".92" stopColor="#202127"/>
           </LinearGradient>
           <LinearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="80%">
             <Stop offset="0" stopColor="#989da4"/>
@@ -38,13 +38,13 @@ export function CashCard({tag,locked}:{tag:string;locked:boolean}) {
             <Stop offset="1" stopColor="#abb1ba"/>
           </LinearGradient>
         </Defs>
-        <Rect width={360} height={226} fill="url(#pearl)"/>
+        <Rect width={360} height={226} fill="url(#graphite)"/>
         {Array.from({length:30},(_,i)=><Path key={i}
           d={`M${80+i*4} -2 C${250+i*5} 30 ${125+i*3} 154 365 ${153-i*4}`}
-          fill="none" stroke="#fff" strokeOpacity={0.84} strokeWidth={1.4}/>)}
+          fill="none" stroke="#fff" strokeOpacity={0.12} strokeWidth={1.4}/>)}
         <Rect x={24} y={93} width={46} height={35} rx={7} fill="url(#metal)" stroke="#a7acb2"/>
         <Path d="M24 105h14v12H24m46-12H56v12h14M38 105l4-5h10l4 5m-18 12 4 5h10l4-5M47 93v7m0 22v6" fill="none" stroke="#969da5"/>
-        <Path d="M80 106q3 5 0 9m4-12q5 8 0 15m4-18q7 11 0 21m4-24q9 14 0 27" fill="none" stroke="#697179" strokeWidth={2} strokeLinecap="round"/>
+        <Path d="M80 106q3 5 0 9m4-12q5 8 0 15m4-18q7 11 0 21m4-24q9 14 0 27" fill="none" stroke="#b5bbc4" strokeWidth={2} strokeLinecap="round"/>
       </Svg>
     </View>
     <View style={ui.split}>
@@ -79,9 +79,9 @@ const styles=StyleSheet.create({
   wrapper:{width:'100%',maxWidth:450,aspectRatio:360/226,alignSelf:'center',marginVertical:8,borderRadius:24},
   card:{...ui.card,...StyleSheet.absoluteFill,backfaceVisibility:'hidden',
     justifyContent:'space-between',padding:21,borderRadius:24,
-    borderWidth:1,borderColor:C.white,boxShadow:'0px 8px 18px rgba(26,36,46,0.12), 0px 2px 4px rgba(26,36,46,0.08)'},
-  back:{backgroundColor:'#f1f4f6',padding:16},
-  stripe:{height:'23%',marginHorizontal:-16,backgroundColor:'#282b31'},
+    borderWidth:1,borderColor:'#505157',boxShadow:'0px 8px 18px rgba(26,36,46,0.12), 0px 2px 4px rgba(26,36,46,0.08)'},
+  back:{backgroundColor:'#32333a',padding:16},
+  stripe:{height:'23%',marginHorizontal:-16,backgroundColor:'#101013'},
   eye:{...ui.center,width:44,height:44,margin:-8,borderRadius:22},
-  digits:{...tx.h3,letterSpacing:1.6,color:'#495058'},
+  digits:{...tx.h3,letterSpacing:1.6,color:'#ecedf0'},
 });

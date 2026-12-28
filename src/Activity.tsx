@@ -57,7 +57,7 @@ export function Activity({entries,avatar,query,search,open,pay}:Props) {
         <Input search autoFocus label="Search activity" placeholder="Search names, notes or amounts" value={query} onChangeText={search}/>
       </View>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people} style={{flexGrow:0}}>
         <Tap label="New payment" style={styles.contact} onPress={pay}>
-          <View style={[styles.add,ui.center]}><Icon name="add" color={C.white} size={30}/></View>
+          <View style={[styles.add,ui.center]}><Icon name="add" color={C.shell} size={30}/></View>
           <Text style={tx.small}>New</Text>
         </Tap>
         {contacts.map(e=><Tap key={e.name} label={`Activity with ${e.name}`} style={styles.contact} onPress={()=>search(e.name)}>
@@ -84,7 +84,7 @@ export function Activity({entries,avatar,query,search,open,pay}:Props) {
       {!matches.length&&<View style={styles.empty}>
         <Icon name="time-outline" size={42} color={C.faint}/>
         <Text style={tx.h2}>{term?'No matching activity':'No activity yet'}</Text>
-        <Button fill={C.shell} label={term?'Clear search':'New payment'} onPress={term?()=>search(null):pay}/>
+        <Button fill={C.control} label={term?'Clear search':'New payment'} onPress={term?()=>search(null):pay}/>
       </View>}
       <Text style={[tx.small,styles.notice]}>Demo activity · No real money moves</Text>
     </Body>
@@ -107,7 +107,7 @@ export function ActivityDetails({entry,back}:{entry:Entry;back:()=>void}) {
           <View key={key} style={ui.split}><Text style={tx.muted}>{key}</Text><Text style={[tx.body,styles.detailValue]}>{value}</Text></View>)}
       </View>
       <Text style={[tx.small,styles.center]}>Simulated transaction · No money moved</Text>
-      <Button label="Done" fill={C.shell} onPress={back}/>
+      <Button label="Done" fill={C.control} onPress={back}/>
     </Body>
   </>;
 }
@@ -118,11 +118,11 @@ const styles=StyleSheet.create({
   people:{paddingHorizontal:12,paddingTop:10,paddingBottom:20,gap:8},
   contact:{width:68,alignItems:'center',gap:7,borderRadius:16},
   add:{width:52,height:52,borderRadius:26,backgroundColor:C.green},
-  section:{backgroundColor:C.shell,paddingHorizontal:20,paddingVertical:13},
+  section:{backgroundColor:C.surface,paddingHorizontal:20,paddingVertical:13},
   row:{flexDirection:'row',alignItems:'center',paddingHorizontal:20,paddingVertical:14,gap:14,minHeight:80},
   copy:{gap:4,minWidth:0},trailing:{alignItems:'flex-end',gap:4},value:{fontVariant:['tabular-nums']},
   empty:{alignItems:'center',gap:16,paddingVertical:64},notice:{textAlign:'center',paddingVertical:24},
   details:{maxWidth:520,gap:24},summary:{paddingTop:36,alignItems:'center',gap:12},
   center:{textAlign:'center'},amount:{...tx.title,fontSize:46,letterSpacing:-1.5},
-  info:{backgroundColor:C.shell,borderRadius:20,padding:20,gap:18},detailValue:{flex:1,textAlign:'right',fontWeight:'600'},
+  info:{backgroundColor:C.surface,borderRadius:20,padding:20,gap:18},detailValue:{flex:1,textAlign:'right',fontWeight:'600'},
 });
